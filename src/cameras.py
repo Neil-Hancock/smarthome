@@ -4,7 +4,7 @@ import logging
 import time
 import requests
 from clients.location import Location
-from clients.home_assistant import HomeAssistant, PowerStates
+from clients.home_assistant import HomeAssistant, HomeAssistantUnavailable, PowerStates
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -54,6 +54,8 @@ def main(config: dict, home_assistant: HomeAssistant, location: Location):
                 power_state = PowerStates.POWER_ON if turn_on else PowerStates.POWER_OFF
                 try:
                     home_assistant.set_power_state(camera, power_state)
+                except HomeAssistantUnavailable:
+                    pass  # logged once by the HA client; retried next update cycle
                 except KeyError as key_error:
                     _LOGGER.error(f'Key Error, retrying next update cycle', exc_info=key_error)
                 except requests.exceptions.ConnectionError as conn_error:

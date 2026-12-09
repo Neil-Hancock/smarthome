@@ -9,7 +9,7 @@ from pyvesync.vesyncoutlet import VeSyncOutlet
 from clients.location import Location
 from clients.vesync import SmartVeSync
 from clients.weather import OpenWeatherMap
-from clients.home_assistant import HomeAssistant, PowerStates
+from clients.home_assistant import HomeAssistant, HomeAssistantUnavailable, PowerStates
 
 _LOGGER = logging.getLogger(__name__)
 MIN_BRIGHTNESS = 30
@@ -272,8 +272,12 @@ def main(config: dict, home_assistant: HomeAssistant, location: Location):
                 lights.check_sensor_power(sensor, light)
 
             # lights.check_sensor_wyze(Devices.NURSERY_SENSOR, Devices.NURSERY_BULB)
+            # HA-backed bulbs: if HA is down, skip them this cycle but keep running the VeSync-only checks below
             for sensor, light in lights_config['method_device_mapping']['vesync-wyze_state'].items():
-                lights.check_sensor_wyze(sensor, light)
+                try:
+                    lights.check_sensor_wyze(sensor, light)
+                except HomeAssistantUnavailable:
+                    pass  # logged once by the HA client; retried next cycle
 
             runtime.check()
             if not location.is_anyone_home(cached=True) and not location.is_anyone_home():
