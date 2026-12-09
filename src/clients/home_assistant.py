@@ -12,7 +12,7 @@ class PowerStates(Enum):
 
 class HomeAssistant:
 
-    BASE_URL = 'http://pi.adsb:8123/api'
+    BASE_URL = 'http://localhost:8123/api'
 
     def __init__(self, access_token):
         self._access_token = access_token
